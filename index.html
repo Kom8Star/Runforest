@@ -1291,7 +1291,7 @@ function CONCERT(z){const x0=PATHX(z),sx=0,sz=z-7.5;
  const dim=document.createElement('div');dim.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:3';document.body.appendChild(dim);
  const zap=()=>{noise(.35,.25,3200);tone(rnd(90,140),.3,'sawtooth',.07,0,rnd(400,900))};
  const T={st:0,t:0,f:{},sg:0,
- reset(){this.st=0;this.t=0;this.f={};this.sg=0;if(LVL){LVL.camT=null;LVL.camZ=1}dim.style.opacity=0;spots.forEach((s,i)=>s.material=MBc(SPC[i]));beams.forEach(b=>b.visible=true);banMat.color.set('#ffffff');
+ reset(){this.st=0;this.t=0;this.f={};this.sg=0;if(LVL){LVL.camT=null;LVL.camZ=1;LVL.safe=false}dim.style.opacity=0;spots.forEach((s,i)=>s.material=MBc(SPC[i]));beams.forEach(b=>b.visible=true);banMat.color.set('#ffffff');
   band.forEach(g=>{g.rotation.set(0,0,0);g.position.y=.76});crowd.forEach(g=>{g.position.copy(g.userData.base);g.rotation.x=0;g.rotation.z=0;g.rotation.y=PI});P.rotation.z=0;baby.position.set(sx+.4,0,sz+3.3);baby.rotation.set(0,PI,0)},
  fresh(){this.reset()},
  push(){if(this.st===0)crowd.forEach(g=>pushC(g.position.x,g.position.z,.45));SC.forEach(p=>pushC(p[0],p[1],.42))},
@@ -1304,7 +1304,7 @@ function CONCERT(z){const x0=PATHX(z),sx=0,sz=z-7.5;
   if(this.st===0){
    if(!pl.dead&&pd(x0,z)<16){if(!f.on){f.on=1;music(null);toast('♪ Concert des Sapins — entrée libre ♪')}this.sg-=dt;if(this.sg<=0){this.sg=4.4;sing()}}
    // the cables cover the whole path: landing anywhere on them triggers the short-circuit
-   if(!pl.dead&&pl.z<z+2&&((pl.z>z-1.6&&pl.y<.15)||pl.z<=z-1.6)){this.st=1;this.t=0;this.f={};pl.frozen=true;if(pl.z<z-1.3)pl.z=z-1.3;{let bi=0;CZ.forEach((v,i)=>{if(Math.abs(v-pl.z)<Math.abs(CZ[bi]-pl.z))bi=i});pl.z=CZ[bi];this.f.cz=CZ[bi];this.f.px=pl.x}pl.vx=pl.vz=0;LVL.camT=()=>[(pl.x+sx)/2,(pl.z+sz)/2+1.2];LVL.camZ=.78}}
+   if(!pl.dead&&pl.z<z+2&&((pl.z>z-1.6&&pl.y<.15)||pl.z<=z-1.6)){this.st=1;this.t=0;this.f={};pl.frozen=true;LVL.safe=true;if(pl.z<z-1.3)pl.z=z-1.3;{let bi=0;CZ.forEach((v,i)=>{if(Math.abs(v-pl.z)<Math.abs(CZ[bi]-pl.z))bi=i});pl.z=CZ[bi];this.f.cz=CZ[bi];this.f.px=pl.x}pl.vx=pl.vz=0;LVL.camT=()=>[(pl.x+sx)/2,(pl.z+sz)/2+1.2];LVL.camZ=.78}}
   else if(this.st===1){
    // 0 – 1.4 s: electrocuted on the cable
    if(t<1.4){P.rotation.z=Math.sin(t*70)*.12;P.position.y=Math.abs(Math.sin(t*45))*.06;if(Math.random()<.7)puff(pl.x+rnd(-.3,.3),rnd(.05,1.5),pl.z+rnd(-.3,.3),Math.random()<.5?'#fff7a0':'#8ad8ff',1,2.4,.25,.06,-2);
@@ -2162,7 +2162,7 @@ function askN(title,html,opts){state='prompt';$('ah').textContent=title;$('ap').
 function askCoin(onYes,onNo){state='prompt';joy=null;$('joy').style.display='none';const c=$('coin');c.style.display='flex';sfx.coin();$('cy').onclick=()=>{c.style.display='none';state='play';onYes()};$('cn').onclick=()=>{c.style.display='none';state='play';onNo()}}
 function askCoinO(o){askCoin(o[0][1],o[1][1])}
 function ask(title,html,yes,no,onYes,onNo){askN(title,html,[[yes,onYes,'alt'],[no,onNo,'']])}
-function die(msg,kind){if(pl.dead||state!=='play')return;pl.dead=true;if(LVL&&LVL.tired){LVL.tired=false;music(LVL.song)}pl.dt=0;pl.dk=kind||'';deaths++;if(LEVEL>=1&&!LVL.night&&!LVL.treeMode&&deaths>=5&&(deaths-5)%3===0)surpPend=true;$('hd').textContent='Morts '+deaths;sfx.die();shake=Math.max(shake,.4);
+function die(msg,kind){if(pl.dead||state!=='play'||(LVL&&LVL.safe))return;pl.dead=true;if(LVL&&LVL.tired){LVL.tired=false;music(LVL.song)}pl.dt=0;pl.dk=kind||'';deaths++;if(LEVEL>=1&&!LVL.night&&!LVL.treeMode&&deaths>=5&&(deaths-5)%3===0)surpPend=true;$('hd').textContent='Morts '+deaths;sfx.die();shake=Math.max(shake,.4);
  puff(pl.x,.8+GH(pl.z),pl.z,'#3fae6a',8,3,.8,.18);puff(pl.x,.8+GH(pl.z),pl.z,'#ff8a2a',5,3,.8,.18);$('dn').textContent=msg==='STRIKE !'?'STRIKE !':'MORT N°'+deaths;$('dm').textContent=msg==='STRIKE !'?'Mort n°'+deaths+' — tu étais une quille.':msg;{$('lz').textContent='';$('lz').style.display='none'}$('dead').style.display='flex';joy=null;$('joy').style.display='none'}
 function respawn(){pl.dead=false;Object.assign(pl,{x:PATHX(cpz),z:cpz,y:0,vx:0,vz:0,vy:0,face:PI});P.rotation.set(0,PI,0);P.scale.set(1,1,1);P.visible=true;P.rotation.set(0,PI,0);pl.frozen=false;treeReset();setTreeMode(!!(LVL&&LVL.treeMode));SNOWMAN.visible=false;NOISE=0;if(LVL&&LVL.eyes)LVL.eyes.forEach(e=>e.visible=false);TRAPS.forEach(t=>t.reset());clearSP();if(surpPend){surpPend=false;surpT=rnd(3,7)}clearRing();$('dead').style.display='none'}
 function stepPlay(dt){
@@ -2174,7 +2174,7 @@ function stepPlay(dt){
   if(keys.j&&!jp)jbuf=.15;jp=keys.j;jbuf-=dt;if(jbuf>0&&pl.y===0){pl.vy=6.6;jbuf=0;sfx.jump()}
   if(pl.y>0||pl.vy>0){pl.vy-=19*dt;pl.y+=pl.vy*dt;if(pl.y<=0){pl.y=0;pl.vy=0;sfx.land();if(LVL.night)NOISE+=14;puff(pl.x,.05,pl.z,'#d8c4a0',4,1.2,.35,.1)}}
   pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;
-  for(const c of COL)if(Math.abs(c.z-pl.z)<2.5)pushC(c.x,c.z,c.r);TRAPS.forEach(t=>t.push&&t.push());
+  if(!LVL.safe){for(const c of COL)if(Math.abs(c.z-pl.z)<2.5)pushC(c.x,c.z,c.r);TRAPS.forEach(t=>t.push&&t.push())}
   {const lm=LVL.lim?LVL.lim(pl.z):LIM;pl.x=clamp(pl.x,-lm,lm);const bw=LVL.band&&LVL.band(pl.z);if(bw){const px=PATHX(pl.z);pl.x=clamp(pl.x,px-bw,px+bw)}}pl.z=clamp(pl.z,ZMIN+2,ZMAX-1);
   const sp=Math.hypot(pl.vx,pl.vz);if(sp>.4){const tf=Math.atan2(pl.vx,pl.vz);let df=tf-pl.face;df=Math.atan2(Math.sin(df),Math.cos(df));pl.face+=df*Math.min(1,dt*14)}
   pl.wp+=sp*dt*2.2;if(LVL.night){if(sp>3.6&&!pl.frozen)NOISE+=dt*(sp-3.6)*26;else NOISE-=dt*14;NOISE=clamp(NOISE,0,100);$('nzb').style.width=NOISE+'%';if(NOISE>=100)wakeAll()}const sw=Math.sin(pl.wp*1.9)*Math.min(1,sp/3);
